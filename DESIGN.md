@@ -167,8 +167,14 @@ Tiers: read / control / edit, with destructive tools gated on admin + an explici
 
 ## 8. Testing
 
-`pytest` + `pytest-homeassistant-custom-component`: each tool exercised against a real in-memory `hass`
-(registries, config entries, states). No tests → not merged.
+`pytest` + the official **`pytest-homeassistant`** (2026.12.3, Python 3.14): each tool exercised against a
+real in-memory `hass` (registries, config entries, states), plus an end-to-end test through the real
+`mcp_server` HTTP view with the `mcp` client SDK. No tests → not merged.
+
+**Measured constraint (2026-12-21):** HA core is POSIX-only — `homeassistant.runner` imports `fcntl`, so the
+harness cannot load on Windows (`.venv` here installs fine but pytest fails at plugin import). Tests therefore
+run on Linux: GitHub Actions (`.github/workflows/test.yml`, ubuntu + uv + Python 3.14) is the gate, and the
+local dev loop needs WSL (not installed on this machine) or an equivalent Linux environment.
 
 ## 9. Delivery
 

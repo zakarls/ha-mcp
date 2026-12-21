@@ -1,0 +1,19 @@
+[project]
+name = "ha-mcp"
+version = "0.1.0"
+description = "Home Assistant admin tools for Claude via HA's built-in MCP Server (custom integration) plus a standalone dev MCP server"
+requires-python = ">=3.14"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-p no:respx -q"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
