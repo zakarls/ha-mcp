@@ -619,10 +619,12 @@ def _run_http(host: str, port: int) -> None:
         cert = os.environ.get("MCP_SSL_CERT") or f"/ssl/{_OPTIONS.get('certfile') or 'fullchain.pem'}"
         key = os.environ.get("MCP_SSL_KEY") or f"/ssl/{_OPTIONS.get('keyfile') or 'privkey.pem'}"
         if not (Path(cert).exists() and Path(key).exists()):
-            print(f"ssl requested but cert/key missing: {cert} / {key} — serving plain HTTP instead "
-                  "(install the Let's Encrypt add-on or point certfile/keyfile at your cert)", file=sys.stderr, flush=True)
-        else:
-            ssl_kw = {"ssl_certfile": cert, "ssl_keyfile": key}
+            # Never silently downgrade: a forwarded port serving plain HTTP would expose the bearer token.
+            print(f"ssl is enabled but cert/key not found: {cert} / {key}. Refusing to start. "
+                  "Install the Let's Encrypt add-on (writes /ssl/fullchain.pem + privkey.pem) or set ssl: false "
+                  "for LAN-only plain HTTP.", file=sys.stderr, flush=True)
+            sys.exit(1)
+        ssl_kw = {"ssl_certfile": cert, "ssl_keyfile": key}
     scheme = "https" if ssl_kw else "http"
     print(f"ha-mcp: streamable-http on {scheme}://{host}:{port}/mcp (bearer-token protected)", file=sys.stderr, flush=True)
     uvicorn.run(app, host=host, port=port, log_level="warning", **ssl_kw)
