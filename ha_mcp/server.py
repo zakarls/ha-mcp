@@ -31,7 +31,9 @@ from dotenv import load_dotenv
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
+# Standalone: .env next to this file, else the repo-root .env (one file for the whole project).
 load_dotenv(Path(__file__).parent / ".env")
+load_dotenv(Path(__file__).parent.parent / ".env")
 logging.getLogger("httpx").setLevel(logging.WARNING)      # keep request chatter off the stdio channel
 logging.getLogger("websockets").setLevel(logging.WARNING)
 
