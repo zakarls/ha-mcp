@@ -132,6 +132,24 @@ Key property: tools run **inside HA core** as the OAuth-authenticated user. Admi
 Decision rule: adopt if the integration is maintained, tested, 2026.12-compatible, and its write paths use
 HA's own validators and atomic writes; fork if the code is sound but stale; build only the remainder.
 
+**Evaluation result (`research/prior_art_eval.md`, code read from a clone, 2026-12-21):**
+- ha-llm-admin-tools passes every line of the rule: Apache-2.0; 38 tools with `ToolAnnotations`;
+  automations/scripts/scenes written through core's `async_validate_config_item` + atomic write + lock +
+  per-id reload; dashboards through core's own Lovelace websocket handlers as the calling admin; raw history
+  from the recorder executor; YAML edits with `check_config` before/after and rollback; `requires_admin` plus
+  per-call re-check; writes need a `reason` and support `dry_run`; allow-lists, hard never-lists
+  (shell_command, python_script, homeassistant.stop, its own entries); rate limits; audit journal.
+- Quality: 657 behavioural tests, CI with 100 % branch coverage, mypy strict, ruff, hassfest, CodeQL,
+  nightly newest-HA job; no subprocess/eval/network/telemetry; already fixed for 2026.12 (commit 2026-12-21).
+- **Risks:** 7 weeks old, one contributor, zero stars/issues, weekly releases; redaction layer not removable;
+  tool names not `<domain>__`-prefixed (collision risk only if merged at `/api/mcp`); not in HACS default list.
+- Does **not** cover: backups, a standalone `check_config`, restart (only via allow-listed service call),
+  general logbook.
+
+| # | Decision | Status |
+|---|---|---|
+| D4 | **Adopt ha-llm-admin-tools pinned to a release tag; build a thin companion `llm.API` for backups, check_config, restart(confirm), logbook.** Fork trigger: upstream silent > 2 months on a breaking HA release, or a policy rule we cannot configure around. | **Proposed — awaiting the owner's call** (alternative: build the full set ourselves, ~weeks, duplicating 14 k LOC of tested code) |
+
 ## 6. Tool surface — gap analysis (measured 2026-12-21)
 
 With the `mcp_server` entry on "All LLM APIs", the box already serves **74 tools**: the Assist control set
