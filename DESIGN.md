@@ -104,11 +104,33 @@ Key property: tools run **inside HA core** as the OAuth-authenticated user. Admi
 - LLM API contract: `llm.API` / `APIInstance` / `Tool`, schema conversion, LLMContext user — `research/llm_api.md`
 - Claude client requirements: transports, OAuth flow, redirect URIs, DCR, gotchas — `research/claude_clients_oauth.md`
 
-## 5. Prior art (⏳)
+**LLM API framework — `research/llm_api.md` (read from `dev` source; probatio behaviour probed locally):**
+- 2026.8–2026.11 overhaul: tools return `llm.ToolResult`; `Tool` has `title`, `annotations: ToolAnnotations`,
+  required `integration = DOMAIN`; names must be `<domain>__<name>`; validation lib is **probatio**
+  (`import probatio as vol`; never list `voluptuous` in requirements). Min HA for a clean build: **2026.10**.
+- Register with `llm.async_register_api(hass, api)` in `async_setup_entry`, `entry.async_on_unload(unreg)`;
+  stable API id = domain, `single_config_entry: true`. No manifest dependency on `llm`/`mcp_server`: the
+  server resolves APIs per request and serves ours at `POST /api/mcp/<domain>` (admin-only) and inside `/api/mcp`.
+- **The framework does not validate `tool_args`** — every tool must call `self.parameters(tool_args)` itself.
+- MCP user = the OAuth-authenticated HA user (`llm_context.context.user_id`); `requires_admin=True` on the
+  API is enforced by core, and tools re-check admin for defence in depth.
+- Blocking I/O (YAML) via `hass.async_add_executor_job`; results through HA's `json_dumps` (normalise first);
+  self-paginate (core uses 50 items / 500 rows / 10 KB).
+- Testing: **`pytest-homeassistant`** (official, Python ≥ 3.14) — `pytest-homeassistant-custom-component`
+  is deprecated/broken. End-to-end pattern: `mcp` client SDK against `hass_client` as in core's
+  `tests/components/mcp_server/test_http.py`.
 
-What exists: HA's built-in Assist LLM API (control only); community MCP servers (external, token-based);
-any custom integrations registering config-editing LLM tools — to be listed with what they cover and why
-we are or aren't reusing them.
+## 5. Prior art
+
+| Project | What it is | Relevance |
+|---|---|---|
+| HA core `homeassistant` admin LLM API (2026.11+) | 50+ admin tools shipped in core (see §6) | Baseline; we build only what it lacks |
+| **SoulSolistice/ha-llm-admin-tools** | Custom integration, own admin `llm.API` at `/api/mcp/llm_admin_tools`: write automations/scripts/scenes, dashboards, helpers, registry, config entries, YAML files; dry_run, allowlists, rate limits; HA 2026.10+ | **Closest prior art — covers most of our gap.** Being evaluated for adopt / fork / build: `research/prior_art_eval.md` |
+| homeassistant-ai/ha-mcp | External MCP server (87 tools) over REST/WS + optional companion component | Richest tool catalogue to borrow designs from; not an in-HA API |
+| headtr1ck/homeslice, Shulyaka/powerllm, FaserF/ha-openwrt | Smaller integrations registering LLM APIs | Migration notes for the 2026.8–11 changes; review pitfalls (`requires_admin`, unregister on unload, `llm.py` import trap) |
+
+Decision rule: adopt if the integration is maintained, tested, 2026.12-compatible, and its write paths use
+HA's own validators and atomic writes; fork if the code is sound but stale; build only the remainder.
 
 ## 6. Tool surface — gap analysis (measured 2026-12-21)
 
