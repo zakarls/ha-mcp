@@ -1,0 +1,28 @@
+name: HA MCP
+version: "1.0.0"
+slug: ha_mcp
+description: MCP server that lets Claude read, control and edit this Home Assistant (streamable-HTTP on port 8765, bearer-token protected)
+url: https://github.com/zakarls/ha-mcp
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+homeassistant_api: true
+map:
+  - ssl:ro
+ports:
+  8765/tcp: 8765
+ports_description:
+  8765/tcp: MCP endpoint (https://<host>:8765/mcp when ssl is on, http otherwise)
+options:
+  mcp_token: ""
+  ssl: true
+  certfile: fullchain.pem
+  keyfile: privkey.pem
+schema:
+  mcp_token: password
+  ssl: bool
+  certfile: str
+  keyfile: str
