@@ -12,8 +12,9 @@ from homeassistant.setup import async_setup_component
 async def test_hass_boots_and_llm_sets_up(hass: HomeAssistant) -> None:
     assert await async_setup_component(hass, "llm", {})
     assert hass.state is CoreState.running
-    # Core registers nothing by itself until an integration does; the registry must exist.
-    assert llm.async_get_apis(hass) == []
+    # Setting up `llm` registers core's two built-in APIs: Assist (device control) and the
+    # admin "Home Assistant" API. Ours will sit beside them (research/llm_api.md §1).
+    assert {api.id for api in llm.async_get_apis(hass)} == {"assist", "homeassistant"}
 
 
 async def test_llm_contract_surface() -> None:
