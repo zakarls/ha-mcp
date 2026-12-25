@@ -8,3 +8,5 @@ home-assistant-frontend
 gazetteer-matcher
 hassil
 home-assistant-intents
+aiohttp_sse
+anyio
