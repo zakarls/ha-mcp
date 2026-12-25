@@ -1,0 +1,5 @@
+# Test harness. Pin to the HA release we target; HA's own constraints pin the rest
+# (notably habluetooth, which the harness monkeypatches by exact attribute).
+pytest-homeassistant==2026.12.3
+mcp>=2
+ruff

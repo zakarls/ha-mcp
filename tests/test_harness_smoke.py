@@ -4,14 +4,14 @@ Proves the `hass` fixture boots, the `llm` component sets up, and the built-in
 mcp_server/llm plumbing we build on is importable — before any integration code exists.
 """
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import llm
 from homeassistant.setup import async_setup_component
 
 
 async def test_hass_boots_and_llm_sets_up(hass: HomeAssistant) -> None:
     assert await async_setup_component(hass, "llm", {})
-    assert hass.state.name == "RUNNING"
+    assert hass.state is CoreState.running
     # Core registers nothing by itself until an integration does; the registry must exist.
     assert llm.async_get_apis(hass) == []
 
@@ -21,4 +21,4 @@ async def test_llm_contract_surface() -> None:
     assert hasattr(llm, "ToolResult")
     assert hasattr(llm, "ToolAnnotations")
     assert hasattr(llm, "async_register_api")
-    assert "integration" in llm.Tool.__annotations__
+    assert hasattr(llm.Tool, "integration")
