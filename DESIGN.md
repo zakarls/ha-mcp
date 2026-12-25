@@ -1,6 +1,6 @@
 # ha-mcp — Design
 
-Status: **in progress** — research phase. Sections marked ⏳ are filled in from `research/*.md` once verified.
+Status: **building** (D5). Research complete — see `research/*.md`.
 
 ## 1. Goal
 
@@ -148,7 +148,8 @@ HA's own validators and atomic writes; fork if the code is sound but stale; buil
 
 | # | Decision | Status |
 |---|---|---|
-| D4 | **Adopt ha-llm-admin-tools pinned to a release tag; build a thin companion `llm.API` for backups, check_config, restart(confirm), logbook.** Fork trigger: upstream silent > 2 months on a breaking HA release, or a policy rule we cannot configure around. | **Proposed — awaiting the owner's call** (alternative: build the full set ourselves, ~weeks, duplicating 14 k LOC of tested code) |
+| D4 | Adopt ha-llm-admin-tools + thin companion | **Rejected by the owner 2026-12-25**: single pseudonymous maintainer, 7 weeks old, no community; he prefers owning the security-critical code. Kept as a design reference (Apache-2.0) — we borrow *ideas* (dry-run, validate-before-apply, per-id reload), not code. |
+| D5 | **Build our own integration `ha_mcp`** covering the full gap (§6), to the same bar the audit measured upstream against: HA's own validators, atomic writes, admin re-check per call, dry-run on writes, confirm on destructive, behavioural tests, CI gates. | **Chosen 2026-12-25.** |
 
 ## 6. Tool surface — gap analysis (measured 2026-12-21)
 
