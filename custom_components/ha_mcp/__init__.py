@@ -19,7 +19,7 @@ type HaMcpConfigEntry = ConfigEntry[None]
 
 async def async_setup_entry(hass: HomeAssistant, entry: HaMcpConfigEntry) -> bool:
     """Register the LLM API; unregister when the entry unloads."""
-    entry.async_on_unload(llm.async_register_api(hass, HaMcpAPI(hass)))
+    entry.async_on_unload(llm.async_register_api(hass, HaMcpAPI(hass, entry)))
     return True
 
 

@@ -9,5 +9,16 @@
     "abort": {
       "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "House rules",
+        "description": "Free text appended to the instructions every connected assistant receives: naming conventions, devices that must never be driven a certain way, anything specific to your home.",
+        "data": {
+          "instructions": "Instructions"
+        }
+      }
+    }
   }
 }

@@ -91,3 +91,31 @@ async def test_destructive_requires_confirm(api_instance: llm.APIInstance) -> No
     )
     assert result.error is True
     assert "confirm=true" in result.data["error"]
+
+
+async def test_house_rules_option_is_appended_to_prompt(
+    hass: HomeAssistant, setup_ha_mcp: MockConfigEntry, admin_context: llm.LLMContext
+) -> None:
+    from custom_components.ha_mcp.const import CONF_INSTRUCTIONS
+
+    before = await llm.async_get_api(hass, DOMAIN, admin_context)
+    assert before.api_prompt == API_PROMPT
+
+    hass.config_entries.async_update_entry(
+        setup_ha_mcp, options={CONF_INSTRUCTIONS: "Never call lock.lock on lock.front_door."}
+    )
+    after = await llm.async_get_api(hass, DOMAIN, admin_context)
+    assert after.api_prompt.startswith(API_PROMPT)
+    assert after.api_prompt.endswith("House rules: Never call lock.lock on lock.front_door.")
+
+
+async def test_options_flow_roundtrip(hass: HomeAssistant, setup_ha_mcp: MockConfigEntry) -> None:
+    from custom_components.ha_mcp.const import CONF_INSTRUCTIONS
+
+    flow = await hass.config_entries.options.async_init(setup_ha_mcp.entry_id)
+    assert flow["type"] == "form" and flow["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {CONF_INSTRUCTIONS: "Entity ids are <domain>.<area>_<thing>."}
+    )
+    assert result["type"] == "create_entry"
+    assert setup_ha_mcp.options[CONF_INSTRUCTIONS] == "Entity ids are <domain>.<area>_<thing>."

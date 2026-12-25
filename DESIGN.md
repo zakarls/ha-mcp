@@ -4,7 +4,7 @@ Status: **built, awaiting deployment** (D5). Integration + 38 tests committed; r
 
 ## 1. Goal
 
-Claude (Claude.ai web/mobile, Claude Code, Claude Desktop) controls and administers the Home Assistant instance
+Claude (Claude.ai web/mobile, Claude Code, Claude Desktop) controls and administers a Home Assistant instance
 from anywhere, with the **HA box itself as the MCP server** and **HA's own OAuth as the login**. No VPN,
 no extra ports, no token files: the existing remote URL (`ha.example.com`, Nabu Casa) is the endpoint.
 
