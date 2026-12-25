@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA MCP admin tools",
+        "description": "Adds configuration-editing tools (automations, scripts, dashboards, backups, config check, restart, history) to Home Assistant's built-in MCP Server. Admin users only."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]"
+    }
+  }
+}

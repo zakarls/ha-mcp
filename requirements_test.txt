@@ -3,3 +3,8 @@
 pytest-homeassistant==2026.12.3
 mcp>=2
 ruff
+# logbook depends on frontend; version comes from HA constraints
+home-assistant-frontend
+gazetteer-matcher
+hassil
+home-assistant-intents

@@ -1,0 +1,25 @@
+{
+  "domain": "ha_mcp",
+  "name": "HA MCP admin tools",
+  "codeowners": [
+    "@zakarls"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "after_dependencies": [
+    "automation",
+    "backup",
+    "logbook",
+    "lovelace",
+    "mcp_server",
+    "recorder",
+    "script"
+  ],
+  "documentation": "https://github.com/zakarls/ha-mcp",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/zakarls/ha-mcp/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
