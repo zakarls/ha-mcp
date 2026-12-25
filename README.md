@@ -50,7 +50,19 @@ Core's own admin API already covers registries, config entries and flows, servic
 statistics, templates, logs, traces and automation/script **reads**; this integration does not
 duplicate them.
 
-## Install (HACS)
+## Install
+
+**Without HACS (one line, in the Terminal & SSH add-on or any shell with `/config`):**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/zakarls/ha-mcp/main/install.sh | sh
+```
+
+Pin a release with `HA_MCP_REF=v0.1.0 sh -c "$(curl -fsSL .../install.sh)"`. Re-run to update. Then
+restart Home Assistant and continue at step 3 below.
+
+**With HACS:**
+
 
 1. HACS → Integrations → ⋮ → Custom repositories → add this repo URL, category *Integration*.
 2. Install **HA MCP admin tools**, restart Home Assistant.
