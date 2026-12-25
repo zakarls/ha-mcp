@@ -1,6 +1,6 @@
 # ha-mcp — Design
 
-Status: **building** (D5). Research complete — see `research/*.md`.
+Status: **built, awaiting deployment** (D5). Integration + 38 tests committed; repo pushed to https://github.com/zakarls/ha-mcp (public, MIT) 2026-12-25. Research: `research/*.md`.
 
 ## 1. Goal
 
@@ -197,8 +197,9 @@ local dev loop needs WSL (not installed on this machine) or an equivalent Linux 
 
 ## 9. Delivery
 
-HACS custom repository (public GitHub: `zakarls/ha-mcp`) → install → restart → enable the MCP Server
-integration selecting the `ha_mcp_tools` API → connect Claude clients to `https://ha.example.com/mcp_server/...`.
+HACS custom repository (public GitHub: `zakarls/ha-mcp`) → install → restart → add the **HA MCP admin tools**
+integration (one click) → the already-enabled MCP Server serves it ("Expose all AI tools" is on) → connect Claude
+clients to `/api/mcp` on the Nabu Casa hostname.
 Endpoint for every client: `https://<id>.ui.nabu.casa/api/mcp` (the raw Nabu Casa
 hostname, not `ha.example.com`, until the custom-alias issuer bug — core #153820 — is confirmed fixed).
 
