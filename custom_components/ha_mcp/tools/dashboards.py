@@ -13,6 +13,7 @@ from typing import Any, override
 
 import probatio
 from homeassistant.components.lovelace import LOVELACE_DATA
+from homeassistant.components.lovelace.const import ConfigNotFound
 from homeassistant.components.lovelace.dashboard import LovelaceConfig
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -41,8 +42,20 @@ def _dashboards(hass: HomeAssistant) -> dict[str | None, LovelaceConfig]:
 
 
 def _resolve(hass: HomeAssistant, url_path: str) -> LovelaceConfig | None:
-    key = None if url_path == DEFAULT_URL_PATH else url_path
-    return _dashboards(hass).get(key)
+    dashboards = _dashboards(hass)
+    if url_path == DEFAULT_URL_PATH:
+        # Recent HA registers the default Overview both under None and under "lovelace".
+        return dashboards.get(DEFAULT_URL_PATH) or dashboards.get(None)
+    return dashboards.get(url_path)
+
+
+def _iter_dashboards(hass: HomeAssistant) -> list[tuple[str, LovelaceConfig]]:
+    """Dashboards keyed by their public url_path, the default one listed once."""
+    dashboards = _dashboards(hass)
+    items: dict[str, LovelaceConfig] = {}
+    for key, config in dashboards.items():
+        items.setdefault(key or DEFAULT_URL_PATH, config)
+    return sorted(items.items(), key=lambda kv: (kv[0] != DEFAULT_URL_PATH, kv[0]))
 
 
 class ListDashboardsTool(HaMcpTool):
@@ -61,12 +74,10 @@ class ListDashboardsTool(HaMcpTool):
         self, hass: HomeAssistant, args: dict[str, Any], llm_context: LLMContext
     ) -> ToolResult:
         items: list[JsonValueType] = []
-        for key, config in sorted(
-            _dashboards(hass).items(), key=lambda kv: (kv[0] is not None, kv[0] or "")
-        ):
+        for url_path, config in _iter_dashboards(hass):
             info = await config.async_get_info()
             item: JsonObjectType = {
-                "url_path": key or DEFAULT_URL_PATH,
+                "url_path": url_path,
                 "mode": config.mode,
                 "editable": config.mode == "storage",
             }
@@ -105,8 +116,14 @@ class GetDashboardTool(HaMcpTool):
         config = _resolve(hass, args["url_path"])
         if config is None:
             return error_result(f"Dashboard '{args['url_path']}' not found.")
-        data = await config.async_load(False)
         result: JsonObjectType = {"url_path": args["url_path"], "mode": config.mode}
+        try:
+            data = await config.async_load(False)
+        except ConfigNotFound:
+            # Never saved: HA auto-generates it from areas/entities at render time.
+            result["auto_generated"] = True
+            result["config"] = None
+            return ToolResult(data=result)
         if (view := args.get("view")) is not None:
             views = data.get("views") or []
             if view >= len(views):

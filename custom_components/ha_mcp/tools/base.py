@@ -92,4 +92,4 @@ class HaMcpTool(Tool):
         except Unauthorized:
             raise
         except HomeAssistantError as err:
-            return error_result(str(err))
+            return error_result(str(err) or type(err).__name__)

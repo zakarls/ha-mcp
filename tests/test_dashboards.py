@@ -83,3 +83,18 @@ async def test_save_dashboard_rejects_yaml_and_bad_shape(
     bad = await call_tool(api_instance, "save_dashboard", url_path="home-main", config={"x": 1})
     assert bad.error is True
     assert "views" in bad.data["error"]
+
+
+async def test_default_dashboard_registered_twice_is_listed_once(
+    hass: HomeAssistant, api_instance: llm.APIInstance, lovelace: None
+) -> None:
+    """HA 2025+ keeps the default Overview under both None and "lovelace"."""
+    dashboards = hass.data[LOVELACE_DATA].dashboards
+    dashboards["lovelace"] = dashboards[None]
+    result = await call_tool(api_instance, "list_dashboards")
+    paths = [d["url_path"] for d in result.data["dashboards"]]
+    assert paths.count("lovelace") == 1
+    assert paths[0] == "lovelace"
+    got = await call_tool(api_instance, "get_dashboard", url_path="lovelace")
+    assert got.error is False
+    assert got.data["auto_generated"] is True and got.data["config"] is None
